@@ -39,15 +39,37 @@ export async function classifyExpense(input: ExpenseInput): Promise<Category> {
 
   try {
     const prompt = [
-      "Classify this expense into exactly one category.",
-      `Allowed categories: ${CATEGORIES.join(", ")}.`,
-      `Description: ${input.description}`,
-      `Merchant: ${input.merchant || "Unknown"}`,
-      "Return only the category name.",
+      "You are an expert personal finance categorizer.",
+      "Classify this expense into EXACTLY ONE category from the provided list.",
+      "",
+      "Categories available:",
+      "- Food: Restaurants, groceries, snacks, coffee, delivery apps (Swiggy, Zomato, Uber Eats), cafes",
+      "- Travel: Uber, Ola, taxis, flights, trains, buses, metro, fuel, parking, toll, auto-rickshaw",
+      "- Shopping: Amazon, Flipkart, Myntra, clothes, shoes, electronics, gadgets, furniture, accessories, cosmetics",
+      "- Bills: Rent, electricity, water, WiFi, mobile recharge, insurance, subscriptions, utilities",
+      "- Health: Medicine, hospital, doctor visits, pharmacy, gym, wellness, medical tests, dentist",
+      "- Education: Courses, tuition, books, college fees, exam fees, certifications, Udemy, coaching",
+      "- Entertainment: Netflix, Spotify, movies, gaming, concerts, YouTube Premium, PlayStation",
+      "- Other: ONLY if expense genuinely does not fit any category above",
+      "",
+      "Expense Details:",
+      `Description: \"${input.description}\"`,
+      `Merchant/Store: \"${input.merchant || "Not specified"}\"`,
+      "",
+      "Guidelines for classification:",
+      "1. Understand the semantic meaning, not just keywords",
+      "2. Infer user intent and context from natural language",
+      "3. Choose the MOST RELEVANT category, never default to 'Other' hastily",
+      "4. For ambiguous cases, pick the category that makes most practical sense",
+      "5. For food delivery apps or services, consider the service type (food delivery → Food, ride → Travel)",
+      "",
+      "Return ONLY the category name from the list above. No explanation needed.",
     ].join("\n");
 
     const answer = await askGemini(prompt, 3500);
     const category = normalizeCategory(answer);
+    
+    // If Gemini returns Other, trust the fallback logic which is now smarter
     return category === "Other" ? fallback : category;
   } catch {
     return fallback;

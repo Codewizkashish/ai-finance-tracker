@@ -21,13 +21,51 @@ export const CATEGORIES: Category[] = [
 ];
 
 const CATEGORY_KEYWORDS: Record<Category, string[]> = {
-  Food: ["food", "meal", "restaurant", "cafe", "coffee", "pizza", "burger", "grocery", "groceries", "snack"],
-  Travel: ["travel", "uber", "ola", "taxi", "bus", "train", "flight", "fuel", "petrol", "metro", "cab"],
-  Shopping: ["shopping", "amazon", "flipkart", "clothes", "shoes", "mall", "electronics", "purchase"],
-  Bills: ["bill", "rent", "electricity", "water", "wifi", "internet", "phone", "recharge", "subscription"],
-  Health: ["health", "doctor", "medicine", "pharmacy", "hospital", "clinic", "gym", "fitness"],
-  Education: ["book", "course", "tuition", "school", "college", "exam", "education", "class"],
-  Entertainment: ["movie", "netflix", "spotify", "game", "concert", "party", "entertainment"],
+  Food: [
+    "food", "meal", "restaurant", "cafe", "coffee", "pizza", "burger", "grocery", "groceries", "snack",
+    "snacks", "sweets", "sweet", "bakery", "pastry", "bread", "bake", "ice cream", "icecream",
+    "chips", "chip", "dosa", "momos", "momo", "swiggy", "zomato", "uber eats", "ubereats",
+    "juice", "smoothie", "tea", "chai", "coffee shop", "cafe", "restaurant", "diner", "pizza hut",
+    "dominos", "mcdonalds", "kfc", "subway", "dinning", "dinner", "lunch", "breakfast", "brunch",
+    "buns", "cookies", "cake", "pastries", "donut", "beverages", "beverage", "drink", "kitchen",
+  ],
+  Travel: [
+    "travel", "uber", "ola", "taxi", "bus", "train", "flight", "fuel", "petrol", "metro", "cab",
+    "auto", "parking", "toll", "diesel", "gas station", "flight ticket", "metro card", "train ticket",
+    "bus pass", "transportation", "commute", "transit", "airplane", "airport", "ticket", "luggage",
+    "car rental", "rental", "ride", "transport", "highway", "drive", "voyage", "journey", "trip",
+  ],
+  Shopping: [
+    "shopping", "amazon", "flipkart", "clothes", "shoes", "mall", "electronics", "purchase",
+    "myntra", "cloth", "shirt", "pants", "dress", "shoe", "shopping mall", "gadgets", "gadget",
+    "mobile", "phone", "laptop", "accessories", "accessory", "furniture", "furniture store",
+    "skincare", "makeup", "cosmetics", "beauty", "store", "retail", "shop", "boutique", "market",
+    "apparel", "outfit", "hoodie", "jacket", "sweater", "bag", "purse", "watch", "jewelry",
+  ],
+  Bills: [
+    "bill", "rent", "electricity", "water", "wifi", "internet", "phone", "recharge", "subscription",
+    "broadband", "mobile bill", "mobile recharge", "electric bill", "water bill", "gas bill",
+    "utility", "utilities", "rent payment", "insurance", "telephone", "telco", "isp", "cable",
+    "electric", "emi", "installment", "loan payment", "monthly fee", "service charge",
+  ],
+  Health: [
+    "health", "doctor", "medicine", "pharmacy", "hospital", "clinic", "gym", "fitness",
+    "medical", "dental", "dentist", "checkup", "test", "lab", "protein", "protein powder",
+    "supplement", "vitamins", "wellness", "therapy", "physical therapy", "doctor visit",
+    "prescription", "medicine", "drug store", "medic", "healthcare", "nursing", "care",
+  ],
+  Education: [
+    "book", "course", "tuition", "school", "college", "exam", "education", "class",
+    "college fees", "exam fee", "udemy", "training", "coaching", "notebook", "notebook",
+    "pen", "pencil", "stationery", "books", "textbook", "learning", "certification",
+    "degree", "certificate", "course fee", "admission", "school fee",
+  ],
+  Entertainment: [
+    "movie", "netflix", "spotify", "game", "concert", "party", "entertainment",
+    "streaming", "youtube premium", "youtube+", "gaming", "steam", "playstation", "ps",
+    "xbox", "gaming console", "movie theater", "cinema", "theatre", "show", "ticket",
+    "cricket", "sports", "amusement park", "theme park", "park", "recreation",
+  ],
   Other: [],
 };
 
@@ -114,13 +152,33 @@ export function normalizeCategory(value: unknown): Category {
 
 export function inferCategory(description: string, merchant = ""): Category {
   const text = `${description} ${merchant}`.toLowerCase();
+
+  // Score each category based on keyword matches
+  const scores = new Map<Category, number>();
+  
   for (const category of CATEGORIES) {
     if (category === "Other") continue;
-    if (CATEGORY_KEYWORDS[category].some((keyword) => text.includes(keyword))) {
-      return category;
+    
+    let score = 0;
+    for (const keyword of CATEGORY_KEYWORDS[category]) {
+      // Exact phrase match gets higher score
+      if (text.includes(keyword)) {
+        score += keyword.split(" ").length > 1 ? 5 : 2;
+      }
+      // Word boundary match (whole word)
+      if (new RegExp(`\\b${keyword}\\b`).test(text)) {
+        score += 3;
+      }
+    }
+    
+    if (score > 0) {
+      scores.set(category, score);
     }
   }
-  return "Other";
+
+  // Return category with highest score, fallback to Other
+  if (scores.size === 0) return "Other";
+  return Array.from(scores.entries()).sort(([, a], [, b]) => b - a)[0][0];
 }
 
 export function summarizeExpenses(expenses: ExpenseDTO[]): ExpenseSummary {

@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 import { generateInsights } from "@/lib/ai";
 import { summarizeExpenses } from "@/lib/finance";
 import { connectDB } from "@/lib/mongodb";
@@ -7,10 +9,15 @@ import type { ExpenseDTO } from "@/types/expense";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await connectDB();
-    const expenses = await Expense.find().sort({ spentAt: -1 }).limit(80).lean();
+    const expenses = await Expense.find({ userId: session.user.id }).sort({ spentAt: -1 }).limit(80).lean();
     const serialized = expenses.map(serializeExpense);
     const insights = await generateInsights(serialized);
 

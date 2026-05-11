@@ -24,3 +24,6 @@ export const connectDB = async () => {
   cached.conn = await cached.promise;
   return cached.conn;
 };
+
+// Alias for compatibility
+export const connectMongoDB = connectDB;

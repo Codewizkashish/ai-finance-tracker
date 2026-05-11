@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 import { calculateBudgetStatus, parseBudgetInput } from "@/lib/finance";
 import { connectDB } from "@/lib/mongodb";
 import { rateLimit } from "@/lib/rate-limit";
@@ -8,12 +10,17 @@ import type { BudgetDTO, ExpenseDTO } from "@/types/expense";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await connectDB();
     const [budgets, expenses] = await Promise.all([
-      Budget.find().sort({ category: 1 }).lean(),
-      Expense.find().sort({ spentAt: -1 }).lean(),
+      Budget.find({ userId: session.user.id }).sort({ category: 1 }).lean(),
+      Expense.find({ userId: session.user.id }).sort({ spentAt: -1 }).lean(),
     ]);
 
     const serializedBudgets = budgets.map(serializeBudget);
@@ -30,6 +37,11 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const limited = rateLimit(req, 30);
   if (limited.limited) {
     return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
@@ -50,8 +62,8 @@ export async function PUT(req: NextRequest) {
   try {
     await connectDB();
     const budget = await Budget.findOneAndUpdate(
-      { category: parsed.data.category },
-      parsed.data,
+      { userId: session.user.id, category: parsed.data.category },
+      { ...parsed.data, userId: session.user.id },
       { new: true, upsert: true, runValidators: true },
     ).lean();
 

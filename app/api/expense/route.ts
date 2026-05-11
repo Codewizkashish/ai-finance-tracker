@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 import { classifyExpense } from "@/lib/ai";
 import { detectRecurringExpenses, getMonthlyTrend, parseExpenseInput, summarizeExpenses } from "@/lib/finance";
 import { connectDB } from "@/lib/mongodb";
@@ -8,10 +10,15 @@ import type { ExpenseDTO } from "@/types/expense";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await connectDB();
-    const expenses = await Expense.find().sort({ spentAt: -1 }).lean();
+    const expenses = await Expense.find({ userId: session.user.id }).sort({ spentAt: -1 }).lean();
     const serialized = expenses.map(serializeExpense);
 
     return NextResponse.json({
@@ -27,6 +34,11 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const limited = rateLimit(req, 20);
   if (limited.limited) {
     return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
@@ -40,7 +52,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (body && typeof body === "object" && Array.isArray((body as Record<string, unknown>).expenses)) {
-    return createManyExpenses((body as { expenses: unknown[] }).expenses);
+    return createManyExpenses((body as { expenses: unknown[] }).expenses, session.user.id);
   }
 
   const parsed = parseExpenseInput(body);
@@ -53,6 +65,7 @@ export async function POST(req: NextRequest) {
     const category = await classifyExpense(parsed.data);
     const expense = await Expense.create({
       ...parsed.data,
+      userId: session.user.id,
       category,
       spentAt: new Date(parsed.data.spentAt),
     });
@@ -64,7 +77,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function createManyExpenses(items: unknown[]) {
+async function createManyExpenses(items: unknown[], userId: string) {
   if (items.length < 1) {
     return NextResponse.json({ error: "CSV import is empty." }, { status: 400 });
   }
@@ -88,6 +101,7 @@ async function createManyExpenses(items: unknown[]) {
       const category = await classifyExpense(item.data);
       expensesToCreate.push({
         ...item.data,
+        userId,
         category,
         spentAt: new Date(item.data.spentAt),
       });
@@ -105,6 +119,11 @@ async function createManyExpenses(items: unknown[]) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const limited = rateLimit(req, 40);
   if (limited.limited) {
     return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
@@ -117,7 +136,7 @@ export async function DELETE(req: NextRequest) {
 
   try {
     await connectDB();
-    const deleted = await Expense.findByIdAndDelete(id).lean();
+    const deleted = await Expense.findOneAndDelete({ _id: id, userId: session.user.id }).lean();
     if (!deleted) {
       return NextResponse.json({ error: "Expense not found." }, { status: 404 });
     }
