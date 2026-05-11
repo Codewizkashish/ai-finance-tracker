@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI Finance Tracker",
-  description: "AI-powered expense tracking with Gemini categorization and MongoDB storage.",
+  description: "AI-powered expense tracking with intelligent categorization and MongoDB storage.",
 };
 
 export default function RootLayout({

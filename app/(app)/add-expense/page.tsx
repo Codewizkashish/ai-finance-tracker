@@ -86,7 +86,7 @@ export default function AddExpensePage() {
             </h2>
 
             <p className="mt-1 text-sm max-[479px]:text-xs text-stone-500 dark:text-[#8B95A7]">
-              Gemini automatically categorizes transactions.
+              AI automatically categorizes transactions.
             </p>
           </div>
 

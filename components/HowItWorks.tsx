@@ -14,7 +14,7 @@ export function HowItWorks() {
     {
       number: "02",
       title: "AI Categorizes",
-      description: "Google Gemini automatically classifies transactions into the right bucket.",
+      description: "Our AI automatically classifies transactions into the right bucket.",
       gradient: "from-blue-400 to-purple-600",
     },
     {

@@ -21,7 +21,7 @@ export function FAQ() {
     {
       question: "How does the AI categorization work?",
       answer:
-        "We use Google Gemini to analyze your transaction description and merchant name, then classify it into one of 8 categories. If Gemini is unavailable, we fall back to keyword matching.",
+        "We use advanced AI to analyze your transaction description and merchant name, then classify it into one of 8 categories. If our AI is unavailable, we fall back to keyword matching.",
     },
     {
       question: "Can I set different budgets per category?",

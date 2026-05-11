@@ -1,6 +1,6 @@
 # AI Expense Tracker
 
-Full-stack expense management app built with Next.js App Router, TypeScript, MongoDB Atlas, and Google Gemini. Add expenses from the dashboard, let AI classify each transaction, import CSV statements, set monthly budgets, detect recurring spend, and review practical budgeting insights.
+Full-stack expense management app built with Next.js App Router, TypeScript, and MongoDB Atlas. Add expenses from the dashboard, let AI classify each transaction, import CSV statements, set monthly budgets, detect recurring spend, and review practical budgeting insights.
 
 ## Setup
 
@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Features
 
 - Expense creation with amount, merchant, note, and date.
-- Gemini-powered transaction categorization with a deterministic local fallback.
+- AI-powered transaction categorization with a deterministic local fallback.
 - MongoDB Atlas persistence through serverless API routes.
 - Dashboard totals, average spend, monthly comparison, category split, filtering, and deletion.
 - Monthly budget tracking with category-level health status.
@@ -38,7 +38,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Resume Bullets
 
-- Built a full-stack AI finance dashboard using Next.js, TypeScript, MongoDB Atlas, and Google Gemini to classify transactions and generate personalized spending insights.
+- Built a full-stack AI finance dashboard using Next.js, TypeScript, and MongoDB Atlas to classify transactions and generate personalized spending insights.
 - Designed serverless API routes for expense CRUD, CSV bulk import, budget management, analytics aggregation, validation, rate limiting, and resilient AI fallback behavior.
 - Implemented recruiter-demo-ready product features including budget health tracking, recurring payment detection, six-month spending trends, search/filtering, CSV export, and responsive dashboard UI.
 

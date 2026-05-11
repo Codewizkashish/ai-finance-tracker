@@ -10,7 +10,7 @@ export function Testimonials() {
       role: "Product Manager",
       company: "TechCorp",
       quote:
-        "I used to spend hours manually categorizing expenses. Now Gemini does it in seconds. It's been a game-changer for my budget tracking.",
+        "I used to spend hours manually categorizing expenses. Now our AI does it in seconds. It's been a game-changer for my budget tracking.",
       image: "SC",
       color: "from-teal-400 to-cyan-600",
     },
