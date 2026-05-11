@@ -109,7 +109,7 @@ export function ProductShowcase() {
                 </p>
                 <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-400 p-6 rounded-lg">
                   <p className="text-sm font-semibold text-amber-900 mb-2">
-                    💡 Insight
+                     Insight
                   </p>
                   <p className="text-amber-800">
                     Average user saves ₹2,400/month by cancelling forgotten subscriptions.
