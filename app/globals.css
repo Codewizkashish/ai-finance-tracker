@@ -1,3 +1,4 @@
+@import "tw-animate-css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,11 +14,13 @@
 html {
   min-width: 320px;
   background: #f7f3ea;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
   background: #f7f3ea;
+  overflow-x: hidden;
 }
 
 button,
@@ -33,8 +36,126 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+@media (max-width: 479px) {
+  .input {
+    min-height: 2.75rem;
+  }
+}
+
 @layer components {
   .input {
-    @apply w-full rounded-md border border-stone-300 px-3 py-2 text-sm text-stone-950 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-100;
+    @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-950 outline-none transition-colors duration-300 focus:border-teal-700 focus:ring-2 focus:ring-teal-100 dark:border-[#374151] dark:bg-[#111827] dark:text-[#F3F4F6] dark:placeholder:text-[#8B95A7] dark:focus:border-teal-500 dark:focus:ring-teal-500/20;
+  }
+}
+
+@layer base {
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+  }
+  :root {
+    --background: 39 45% 94%;
+    --foreground: 28 18% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 28 18% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 28 18% 16%;
+    --primary: 173 80% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 39 33% 91%;
+    --secondary-foreground: 28 18% 16%;
+    --muted: 39 33% 91%;
+    --muted-foreground: 28 10% 42%;
+    --accent: 173 56% 93%;
+    --accent-foreground: 173 80% 24%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 30 14% 84%;
+    --input: 30 14% 84%;
+    --ring: 173 80% 40%;
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --chart-grid: #e7e5e4;
+    --chart-label: #78716c;
+    --chart-primary: #14b8a6;
+    --radius: 0.625rem;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 28 18% 16%;
+    --sidebar-primary: 173 80% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 39 33% 91%;
+    --sidebar-accent-foreground: 28 18% 16%;
+    --sidebar-border: 30 14% 84%;
+    --sidebar-ring: 173 80% 40%;
+  }
+  .dark {
+    color-scheme: dark;
+    --background: 220 17% 7%;
+    --foreground: 220 14% 96%;
+    --card: 220 28% 15%;
+    --card-foreground: 220 14% 96%;
+    --popover: 220 28% 15%;
+    --popover-foreground: 220 14% 96%;
+    --primary: 173 80% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 24% 11%;
+    --secondary-foreground: 220 14% 96%;
+    --muted: 220 24% 11%;
+    --muted-foreground: 218 13% 60%;
+    --accent: 173 80% 40%;
+    --accent-foreground: 220 14% 96%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 218 25% 23%;
+    --input: 217 19% 27%;
+    --ring: 173 80% 40%;
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --chart-grid: #2b3548;
+    --chart-label: #b6bdc9;
+    --chart-primary: #14b8a6;
+    --sidebar: 220 24% 11%;
+    --sidebar-foreground: 218 14% 75%;
+    --sidebar-primary: 173 80% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 28% 15%;
+    --sidebar-accent-foreground: 220 14% 96%;
+    --sidebar-border: 220 24% 18%;
+    --sidebar-ring: 173 80% 40%;
+  }
+  * {
+    @apply border-border outline-ring/50;
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 250ms;
+    transition-timing-function: ease;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  .dark table {
+    background-color: #1b2230;
+    color: #f3f4f6;
+  }
+
+  .dark thead {
+    background-color: #111827;
+  }
+
+  .dark tbody tr {
+    border-color: #2b3548;
+  }
+
+  .dark tbody tr:hover {
+    background-color: #212938;
   }
 }

@@ -2,11 +2,15 @@ import { Schema, model, models } from "mongoose";
 
 const BudgetSchema = new Schema(
   {
+    userId: {
+      type: String,
+      required: true,
+      index: true,
+    },
     category: {
       type: String,
       required: true,
       enum: ["Food", "Travel", "Shopping", "Bills", "Health", "Education", "Entertainment"],
-      unique: true,
     },
     limit: {
       type: Number,

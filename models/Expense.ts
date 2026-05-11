@@ -2,6 +2,11 @@ import mongoose, { Schema, model, models } from "mongoose";
 
 const ExpenseSchema = new Schema(
   {
+    userId: {
+      type: String,
+      required: true,
+      index: true,
+    },
     amount: {
       type: Number,
       required: true,
@@ -44,8 +49,8 @@ const ExpenseSchema = new Schema(
   },
 );
 
-ExpenseSchema.index({ spentAt: -1 });
-ExpenseSchema.index({ category: 1, spentAt: -1 });
+ExpenseSchema.index({ userId: 1, spentAt: -1 });
+ExpenseSchema.index({ userId: 1, category: 1, spentAt: -1 });
 
 const Expense = models.Expense || model("Expense", ExpenseSchema);
 
