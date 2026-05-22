@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { classifyExpense } from "@/lib/ai";
-import { detectRecurringExpenses, getMonthlyTrend, parseExpenseInput, summarizeExpenses } from "@/lib/finance";
+import { CATEGORIES, detectRecurringExpenses, getMonthlyTrend, parseExpenseInput, summarizeExpenses } from "@/lib/finance";
 import { connectDB } from "@/lib/mongodb";
 import { rateLimit } from "@/lib/rate-limit";
+import Category from "@/models/Category";
 import Expense from "@/models/Expense";
 import type { ExpenseDTO } from "@/types/expense";
 
@@ -62,7 +63,9 @@ export async function POST(req: NextRequest) {
 
   try {
     await connectDB();
-    const category = await classifyExpense(parsed.data);
+    const category = parsed.data.category ?? (await classifyExpense(parsed.data));
+    await saveCustomCategory(session.user.id, category);
+
     const expense = await Expense.create({
       ...parsed.data,
       userId: session.user.id,
@@ -98,7 +101,9 @@ async function createManyExpenses(items: unknown[], userId: string) {
 
     for (const item of parsed) {
       if (!item.data) continue;
-      const category = await classifyExpense(item.data);
+      const category = item.data.category ?? (await classifyExpense(item.data));
+      await saveCustomCategory(userId, category);
+
       expensesToCreate.push({
         ...item.data,
         userId,
@@ -159,4 +164,29 @@ function serializeExpense(expense: any): ExpenseDTO {
     createdAt: expense.createdAt ? new Date(expense.createdAt).toISOString() : undefined,
     updatedAt: expense.updatedAt ? new Date(expense.updatedAt).toISOString() : undefined,
   };
+}
+
+async function saveCustomCategory(userId: string, category: string) {
+  if (CATEGORIES.some((defaultCategory) => defaultCategory.toLowerCase() === category.toLowerCase())) {
+    return;
+  }
+
+  const existing = await Category.findOne({
+    userId,
+    name: new RegExp(`^${escapeRegex(category)}$`, "i"),
+  }).lean();
+
+  if (existing) {
+    return;
+  }
+
+  await Category.findOneAndUpdate(
+    { userId, name: category },
+    { $setOnInsert: { userId, name: category } },
+    { upsert: true, new: true, setDefaultsOnInsert: true },
+  );
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

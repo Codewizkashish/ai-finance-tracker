@@ -1,11 +1,17 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { CATEGORIES } from "@/lib/finance";
+
+const defaultExpenseCategories = CATEGORIES.filter((category) => category !== "Other");
 
 export default function AddExpensePage() {
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
+  const [categories, setCategories] = useState<string[]>(defaultExpenseCategories);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [customCategory, setCustomCategory] = useState("");
 
   const [form, setForm] = useState({
     amount: "",
@@ -15,6 +21,21 @@ export default function AddExpensePage() {
     note: "",
   });
 
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const response = await fetch("/api/categories");
+        const data = await response.json();
+
+        setCategories(data.categories?.length ? data.categories : defaultExpenseCategories);
+      } catch {
+        setCategories(defaultExpenseCategories);
+      }
+    }
+
+    loadCategories();
+  }, []);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -22,6 +43,30 @@ export default function AddExpensePage() {
     setStatus("");
 
     try {
+      let category = customCategory.trim() || selectedCategory;
+
+      if (customCategory.trim()) {
+        const categoryResponse = await fetch("/api/categories", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: customCategory.trim() }),
+        });
+
+        const categoryData = await categoryResponse.json();
+
+        if (!categoryResponse.ok) {
+          throw new Error(categoryData.error || "Unable to save category.");
+        }
+
+        category = categoryData.category || category;
+
+        if (categoryData.categories?.length) {
+          setCategories(categoryData.categories);
+        }
+      }
+
       const response = await fetch("/api/expense", {
         method: "POST",
         headers: {
@@ -30,6 +75,7 @@ export default function AddExpensePage() {
         body: JSON.stringify({
           ...form,
           amount: Number(form.amount),
+          ...(category ? { category } : {}),
           spentAt: form.spentAt,
         }),
       });
@@ -47,6 +93,7 @@ export default function AddExpensePage() {
         spentAt: new Date().toISOString().slice(0, 10),
         note: "",
       });
+      setCustomCategory("");
 
       setStatus(`Expense added as ${data.expense.category}.`);
     } catch (error) {
@@ -172,6 +219,33 @@ export default function AddExpensePage() {
               }
               className="input"
               placeholder="Where did you buy it?"
+            />
+          </Field>
+
+          {/* Category */}
+          <Field label="Category">
+            <select
+              value={selectedCategory}
+              onChange={(event) => setSelectedCategory(event.target.value)}
+              className="input"
+            >
+              <option value="">AI categorization</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          {/* Custom Category */}
+          <Field label="Or add custom category">
+            <input
+              maxLength={60}
+              value={customCategory}
+              onChange={(event) => setCustomCategory(event.target.value)}
+              className="input"
+              placeholder="Gym, Rent, Netflix..."
             />
           </Field>
 

@@ -68,13 +68,19 @@ export default function ImportPage() {
       setLoading(true);
       setStatus("");
 
-      const response = await fetch("/api/import-expenses", {
+      const response = await fetch("/api/expense", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          expenses: preview,
+          expenses: preview.map((expense) => ({
+            amount: expense.amount,
+            description: expense.description,
+            merchant: expense.merchant,
+            category: expense.category,
+            spentAt: expense.date,
+          })),
         }),
       });
 

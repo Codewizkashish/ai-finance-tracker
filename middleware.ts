@@ -34,6 +34,7 @@ export const config = {
     "/profile/:path*",
     "/api/expense/:path*",
     "/api/budget/:path*",
+    "/api/categories/:path*",
     "/api/insight/:path*",
   ],
 };

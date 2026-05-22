@@ -23,7 +23,7 @@ const ExpenseSchema = new Schema(
     category: {
       type: String,
       required: true,
-      enum: ["Food", "Travel", "Shopping", "Bills", "Health", "Education", "Entertainment", "Other"],
+      trim: true,
       default: "Other",
     },
     merchant: {

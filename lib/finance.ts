@@ -20,7 +20,7 @@ export const CATEGORIES: Category[] = [
   "Other",
 ];
 
-const CATEGORY_KEYWORDS: Record<Category, string[]> = {
+const CATEGORY_KEYWORDS: Record<string, string[]> = {
   Food: [
     "food", "meal", "restaurant", "cafe", "coffee", "pizza", "burger", "grocery", "groceries", "snack",
     "snacks", "sweets", "sweet", "bakery", "pastry", "bread", "bake", "ice cream", "icecream",
@@ -84,6 +84,7 @@ export function parseExpenseInput(value: unknown): { data?: ExpenseInput; error?
   const description = sanitizeText(body.description, 140);
   const merchant = sanitizeText(body.merchant, 80);
   const note = sanitizeText(body.note, 240);
+  const category = sanitizeCategoryName(body.category);
   const spentAtValue = typeof body.spentAt === "string" ? body.spentAt : "";
   const spentAt = spentAtValue ? new Date(spentAtValue) : new Date();
 
@@ -107,6 +108,7 @@ export function parseExpenseInput(value: unknown): { data?: ExpenseInput; error?
     data: {
       amount: Math.round(amount * 100) / 100,
       description,
+      ...(category && category.toLowerCase() !== "other" ? { category } : {}),
       merchant,
       note,
       spentAt: spentAt.toISOString(),
@@ -120,10 +122,10 @@ export function parseBudgetInput(value: unknown): { data?: Omit<BudgetDTO, "_id"
   }
 
   const body = value as Record<string, unknown>;
-  const category = normalizeCategory(body.category);
+  const category = sanitizeCategoryName(body.category);
   const limit = Number(body.limit);
 
-  if (!CATEGORIES.includes(category) || category === "Other") {
+  if (!category || category.toLowerCase() === "other") {
     return { error: "Choose a budget category." };
   }
 
@@ -148,6 +150,10 @@ export function normalizeCategory(value: unknown): Category {
   if (typeof value !== "string") return "Other";
   const normalized = value.trim().toLowerCase();
   return CATEGORIES.find((category) => category.toLowerCase() === normalized) ?? "Other";
+}
+
+export function sanitizeCategoryName(value: unknown) {
+  return sanitizeText(value, 60);
 }
 
 export function inferCategory(description: string, merchant = ""): Category {
@@ -183,19 +189,20 @@ export function inferCategory(description: string, merchant = ""): Category {
 
 export function summarizeExpenses(expenses: ExpenseDTO[]): ExpenseSummary {
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const byCategory = CATEGORIES.reduce(
+  const categoryNames = Array.from(new Set([...CATEGORIES, ...expenses.map((expense) => expense.category)]));
+  const byCategory = categoryNames.reduce(
     (acc, category) => {
       acc[category] = 0;
       return acc;
     },
-    {} as Record<Category, number>,
+    {} as Record<string, number>,
   );
 
   for (const expense of expenses) {
-    byCategory[expense.category] += expense.amount;
+    byCategory[expense.category] = (byCategory[expense.category] ?? 0) + expense.amount;
   }
 
-  const topCategory = CATEGORIES.reduce<Category>(
+  const topCategory = categoryNames.reduce<Category>(
     (winner, category) => (byCategory[category] > byCategory[winner] ? category : winner),
     "Other",
   );
@@ -219,7 +226,7 @@ export function summarizeExpenses(expenses: ExpenseDTO[]): ExpenseSummary {
     count: expenses.length,
     byCategory: Object.fromEntries(
       Object.entries(byCategory).map(([category, amount]) => [category, roundMoney(amount)]),
-    ) as Record<Category, number>,
+    ) as Record<string, number>,
     topCategory,
     monthTotal: roundMoney(monthTotal),
     lastMonthTotal: roundMoney(lastMonthTotal),

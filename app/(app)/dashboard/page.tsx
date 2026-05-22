@@ -15,7 +15,6 @@ import type {
   BudgetDTO,
 } from "@/types/expense";
 
-import { CATEGORIES } from "@/lib/finance";
 import { formatCurrency } from "@/lib/currency";
 import { useSettings } from "@/lib/settings-context";
 import { useBudgetAlerts } from "@/hooks/use-budget-alerts";
@@ -156,12 +155,12 @@ function DashboardContent({
   }, [settings?.aiInsights]);
 
   const categoryEntries = useMemo(() => {
-    return CATEGORIES.map((item) => ({
+    return Object.entries(summary.byCategory).map(([item, amount]) => ({
       category: item,
-      amount: summary.byCategory[item],
+      amount,
       percent: summary.total
         ? Math.round(
-            (summary.byCategory[item] / summary.total) * 100
+            (amount / summary.total) * 100
           )
         : 0,
     })).filter((item) => item.amount > 0);

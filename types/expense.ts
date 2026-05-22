@@ -1,15 +1,8 @@
-export type Category =
-  | "Food"
-  | "Travel"
-  | "Shopping"
-  | "Bills"
-  | "Health"
-  | "Education"
-  | "Entertainment"
-  | "Other";
+export type Category = string;
 
 export interface ExpenseInput {
   amount: number;
+  category?: Category;
   description: string;
   merchant: string;
   note: string;
@@ -27,7 +20,7 @@ export interface ExpenseSummary {
   total: number;
   average: number;
   count: number;
-  byCategory: Record<Category, number>;
+  byCategory: Record<string, number>;
   topCategory: Category;
   monthTotal: number;
   lastMonthTotal: number;

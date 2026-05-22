@@ -10,7 +10,7 @@ const BudgetSchema = new Schema(
     category: {
       type: String,
       required: true,
-      enum: ["Food", "Travel", "Shopping", "Bills", "Health", "Education", "Entertainment"],
+      trim: true,
     },
     limit: {
       type: Number,
@@ -28,6 +28,8 @@ const BudgetSchema = new Schema(
     timestamps: true,
   },
 );
+
+BudgetSchema.index({ userId: 1, category: 1 }, { unique: true });
 
 const Budget = models.Budget || model("Budget", BudgetSchema);
 

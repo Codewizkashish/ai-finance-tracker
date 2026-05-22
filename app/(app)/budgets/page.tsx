@@ -10,11 +10,11 @@ import {
   TrendingUp,
 } from "lucide-react";
 
-import type { BudgetStatus, Category } from "@/types/expense";
+import type { BudgetStatus } from "@/types/expense";
 
 import { CATEGORIES } from "@/lib/finance";
 
-const budgetCategories = CATEGORIES.filter(
+const defaultBudgetCategories = CATEGORIES.filter(
   (category) => category !== "Other"
 );
 
@@ -74,8 +74,17 @@ export default function BudgetsPage() {
 
   const [status, setStatus] = useState("");
 
+  const [categories, setCategories] = useState<string[]>(
+    defaultBudgetCategories
+  );
+
+  const [selectedCategory, setSelectedCategory] = useState(
+    defaultBudgetCategories[0] ?? ""
+  );
+
+  const [customCategory, setCustomCategory] = useState("");
+
   const [budgetForm, setBudgetForm] = useState({
-    category: "Food" as Category,
     limit: "",
   });
 
@@ -115,8 +124,30 @@ export default function BudgetsPage() {
     }
   }
 
+  async function loadCategories() {
+    try {
+      const response = await fetch("/api/categories");
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to load categories.");
+      }
+
+      const nextCategories = data.categories?.length
+        ? data.categories
+        : defaultBudgetCategories;
+
+      setCategories(nextCategories);
+      setSelectedCategory((current) => current || nextCategories[0] || "");
+    } catch {
+      setCategories(defaultBudgetCategories);
+      setSelectedCategory((current) => current || defaultBudgetCategories[0] || "");
+    }
+  }
+
   useEffect(() => {
     loadBudgets();
+    loadCategories();
   }, []);
 
   async function saveBudget(
@@ -129,6 +160,33 @@ export default function BudgetsPage() {
     setStatus("");
 
     try {
+      let category = customCategory.trim() || selectedCategory;
+      if (!category) {
+        throw new Error("Choose or add a budget category.");
+      }
+
+      if (customCategory.trim()) {
+        const categoryResponse = await fetch("/api/categories", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name: customCategory.trim() }),
+        });
+
+        const categoryData = await categoryResponse.json();
+
+        if (!categoryResponse.ok) {
+          throw new Error(categoryData.error || "Unable to save category.");
+        }
+
+        category = categoryData.category || category;
+
+        if (categoryData.categories?.length) {
+          setCategories(categoryData.categories);
+        }
+      }
+
       const response = await fetch("/api/budget", {
         method: "PUT",
 
@@ -137,7 +195,7 @@ export default function BudgetsPage() {
         },
 
         body: JSON.stringify({
-          category: budgetForm.category,
+          category,
           limit: Number(budgetForm.limit),
         }),
       });
@@ -151,11 +209,13 @@ export default function BudgetsPage() {
       }
 
       setBudgetForm({
-        category: "Food",
         limit: "",
       });
+      setCustomCategory("");
+      setSelectedCategory(category);
 
       await loadBudgets();
+      await loadCategories();
 
       setStatus("Budget saved successfully.");
     } catch (error) {
@@ -263,25 +323,36 @@ export default function BudgetsPage() {
             {/* Category */}
             <Field label="Category">
               <select
-                value={budgetForm.category}
-                onChange={(event) =>
-                  setBudgetForm({
-                    ...budgetForm,
-                    category: event.target.value as Category,
-                  })
-                }
+                value={selectedCategory}
+                onChange={(event) => setSelectedCategory(event.target.value)}
                 className="
                   w-full rounded-xl border border-stone-300 dark:border-[#374151]
                   bg-white dark:bg-[#111827] px-4 py-3 text-sm text-stone-900 dark:text-[#F3F4F6] outline-none
                   transition-colors duration-300 focus:border-teal-600 dark:focus:border-teal-500 dark:focus:ring-2 dark:focus:ring-teal-500/20
                 "
               >
-                {budgetCategories.map((item) => (
+                {categories.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
               </select>
+            </Field>
+
+            {/* Custom Category */}
+            <Field label="Or add custom category">
+              <input
+                maxLength={60}
+                type="text"
+                value={customCategory}
+                onChange={(event) => setCustomCategory(event.target.value)}
+                className="
+                  w-full rounded-xl border border-stone-300 dark:border-[#374151]
+                  bg-white dark:bg-[#111827] px-4 py-3 text-sm text-stone-900 dark:text-[#F3F4F6] outline-none
+                  transition-colors duration-300 focus:border-teal-600 dark:focus:border-teal-500 dark:focus:ring-2 dark:focus:ring-teal-500/20
+                "
+                placeholder="Gym, Rent, Crypto..."
+              />
             </Field>
 
             {/* Limit */}
